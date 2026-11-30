@@ -458,7 +458,8 @@ class Sort(CitationStylesElement):
     def sort(self, items, context):
         # custom sort function to push items with None keys to bottom
         def multi_key_sort(items, keys, descending):
-            lst = zip(items, *keys)
+            # each key list holds exactly one key per item
+            lst = zip(items, *keys, strict=True)
             comparers = [(itemgetter(i + 1), descending[i])
                          for i in range(len(keys))]
 
@@ -701,7 +702,8 @@ class FormatNumber:
     def _format_last_page(self, first, last):
         def find_common(first, last):
             count = 0
-            for count, (f, l) in enumerate(zip(first, last)):  # ruff: ignore[ambiguous-variable-name]
+            # page numbers may differ in length; compare the common prefix
+            for count, (f, l) in enumerate(zip(first, last, strict=False)):  # ruff: ignore[ambiguous-variable-name]
                 if f != l:
                     return count
             return count + 1
