@@ -1,4 +1,3 @@
-
 import os
 from warnings import warn
 
@@ -171,6 +170,7 @@ class CitationStylesBibliography:
     def sort(self):
         self.items = self.style.sort_bibliography(self.items)
         self.keys = [item.key for item in self.items]
+        self._needs_disambig = True
 
     def _ensure_disambiguated(self):
         if self._needs_disambig:
