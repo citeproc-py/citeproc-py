@@ -742,6 +742,11 @@ class FormatNumber:
             return count + 1
 
         range_format = self.get_root().get_option('page-range-format')
+        if range_format and first.isdigit() and last.isdigit():
+            if len(last) < len(first):  # expand an abbreviated last page
+                last = first[:len(first) - len(last)] + last
+            elif len(last) > len(first):  # no digits in common
+                return last
         common = find_common(first, last)
         if range_format in ('chicago', 'chicago-15', 'chicago-16'):
             m = re.search(r'\d+', first)
@@ -750,7 +755,8 @@ class FormatNumber:
             first_number = int(m.group())
             if first_number < 100 or first_number % 100 == 0:
                 range_format = 'expanded'
-            elif len(first) >= 4 and common < 2:
+            elif (range_format != 'chicago-16' and len(first) == 4
+                  and common < 2):
                 range_format = 'expanded'
             elif first_number % 100 in range(1, 10):
                 range_format = 'minimal'

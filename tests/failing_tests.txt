@@ -210,8 +210,6 @@ number_NewOrdinalsWithGenderChange
 number_OrdinalSpacing                                              # uncaught exception
 number_PlainHyphenOrEnDashAlwaysPlural
 number_SeparateOrdinalNamespaces
-page_Chicago
-page_Chicago16                                                     # uncaught exception
 page_ChicagoWeird
 page_Expand
 page_ExpandWeirdComposite
