@@ -1,3 +1,50 @@
+# v0.13.0 (Sat Dec 05 2026)
+
+#### 🚀 Enhancement
+
+- fix(sort): mark disambiguation stale after bibliography sorting [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): scope year-suffix detection to the active layout [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): fix localized date probes to supress existing year suffixes [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- Fix ruff errors [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): fix implicit year-suffix placement in dates [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): separate author and editor name expansion [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): apply conditional disambiguation before year suffixes [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- Fix disambiguate-add-givenname without disambiguate-add-names [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): clear stale annotations before recomputing registered items [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): handle macro-based citation disambiguation [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- fix(disambig): clean up probe state after render errors [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- Fix: ruff errors [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- Revert accidental test-suite warning change [#215](https://github.com/citeproc-py/citeproc-py/pull/215) ([@elathrop](https://github.com/elathrop))
+- feat(disambig): implement incremental <if disambiguate> using integer levels [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- feat(disambig): implement <if disambiguate="true"> condition [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- feat(disambig): implement all-names and primary-name givenname expansion [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(names): use et-al-subsequent settings during probe renders [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(disambig): year-suffix sequences restart independently per render group [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(disambig): pass only still-clashing items to dis_years [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(disambig): two bugs in by-cite givenname expansion [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- feat(disambig): register items at their individual resolution point [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- feat(disambig): unify name count and givenname expansion into a single pass [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(sort): suppress and-connector and et-al in macro sort keys [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(names): suppress et-al when disambiguation expands to all available names [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- feat(disambig): implement disambiguate-add-givenname for by-cite rule [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- feat(disambig): implement disambiguate-add-names [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(date): exclude accessed date from ambig key computation during probe renders [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- fix(date): suppress implicit year-suffix injection when style has explicit element [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+- feat(disambig): implement disambiguate-add-year-suffix [#215](https://github.com/citeproc-py/citeproc-py/pull/215) (elathrop@rand.org)
+
+#### 🐛 Bug Fix
+
+- style: add explicit strict= to zip() calls [#223](https://github.com/citeproc-py/citeproc-py/pull/223) ([@tmorrell](https://github.com/tmorrell))
+- build: bump minimum required python version to 3.11 [#223](https://github.com/citeproc-py/citeproc-py/pull/223) ([@tmorrell](https://github.com/tmorrell))
+
+#### Authors: 3
+
+- [@elathrop](https://github.com/elathrop)
+- elathrop (elathrop@rand.org)
+- Tom Morrell ([@tmorrell](https://github.com/tmorrell))
+
+---
+
 # v0.12.3 (Thu Nov 12 2026)
 
 #### 🐛 Bug Fix
