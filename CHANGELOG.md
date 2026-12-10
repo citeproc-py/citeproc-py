@@ -1,3 +1,15 @@
+# v0.13.1 (Thu Dec 10 2026)
+
+#### 🐛 Bug Fix
+
+- Fix page-range-format for abbreviated ranges and chicago-16 [#224](https://github.com/citeproc-py/citeproc-py/pull/224) ([@kevincommits](https://github.com/kevincommits))
+
+#### Authors: 1
+
+- Kevin ([@kevincommits](https://github.com/kevincommits))
+
+---
+
 # v0.13.0 (Sat Dec 05 2026)
 
 #### 🚀 Enhancement
