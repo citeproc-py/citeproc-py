@@ -1,3 +1,4 @@
+from io import BytesIO
 from itertools import chain, combinations
 from unittest import TestCase
 
@@ -29,6 +30,33 @@ def _pp(string):
 
 
 class TestBibliographyGeneration(TestCase):
+    def test_given_name_particles_do_not_get_initialization_markers(self):
+        style = CitationStylesStyle(BytesIO(b'''
+            <style xmlns="http://purl.org/net/xbiblio/csl" version="1.0">
+              <citation><layout><text variable="title"/></layout></citation>
+              <bibliography>
+                <layout>
+                  <names variable="author">
+                    <name initialize-with=". " name-as-sort-order="all"
+                          and="symbol" delimiter-precedes-last="always"/>
+                  </names>
+                </layout>
+              </bibliography>
+            </style>
+        '''), validate=False)
+        entries = source.json.CiteProcJSON([{
+            'id': 'book',
+            'type': 'book',
+            'author': [
+                {'given': 'Esther van den', 'family': 'Berg'},
+                {'given': 'Johannes J. M. de', 'family': 'Hart'},
+            ],
+        }])
+        bibliography = CitationStylesBibliography(style, entries, formatter.plain)
+        bibliography.register(Citation([CitationItem('book')]))
+
+        assert bibliography.bibliography() == ['Berg, E. van den, & Hart, J. J. M. de']
+
     def test_generate(self):
         expected_ordinals = {
             'en-US': {0: '1st', 1: '2nd', 3: '4th', 19: '20th'},
