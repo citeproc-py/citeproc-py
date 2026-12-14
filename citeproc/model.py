@@ -1394,9 +1394,12 @@ class Name(CitationStylesElement, Formatted, Affixed, Delimited):
                     group.append(part[0])
                 else:
                     # don't initialize particles (which aren't capitalized)
-                    hyphen_result += mark.join(group) + mark + ' ' + part + ' '
+                    if group:
+                        hyphen_result += mark.join(group) + mark + ' '
+                    hyphen_result += part + ' '
                     group = []
-            hyphen_result += mark.join(group) + mark
+            if group:
+                hyphen_result += mark.join(group) + mark
             # remove double spaces
             hyphen_result = ' '.join(hyphen_result.split())
             result_parts.append(hyphen_result)
