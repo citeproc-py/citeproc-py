@@ -25,9 +25,11 @@ jobs:
           token: ${{ steps.create_token.outputs.token }}
 
       - name: Download latest auto
+        shell: bash
         run: |
-          auto_download_url="$(curl -fsSL https://api.github.com/repos/intuit/auto/releases/latest | jq -r '.assets[] | select(.name == "auto-linux.gz") | .browser_download_url')"
-          wget -O- "$auto_download_url" | gunzip > ~/auto
+          # Use the release download redirect rather than the REST API, which
+          # rate-limits unauthenticated requests from shared runner IPs (403).
+          curl -fsSL --retry 3 https://github.com/intuit/auto/releases/latest/download/auto-linux.gz | gunzip > ~/auto
           chmod a+x ~/auto
 
       - name: Set up Python
