@@ -1,3 +1,18 @@
+# v0.13.2 (Mon Dec 14 2026)
+
+#### 🐛 Bug Fix
+
+- actions: switch auto download link [#227](https://github.com/citeproc-py/citeproc-py/pull/227) ([@tmorrell](https://github.com/tmorrell))
+- fix: no longer add abbreviation points to already correctly recognised particles [#226](https://github.com/citeproc-py/citeproc-py/pull/226) ([@wgresshoff](https://github.com/wgresshoff))
+- tests: exclude some macos runs due to instability of runners [#225](https://github.com/citeproc-py/citeproc-py/pull/225) ([@tmorrell](https://github.com/tmorrell))
+
+#### Authors: 2
+
+- Tom Morrell ([@tmorrell](https://github.com/tmorrell))
+- Werner Greßhoff ([@wgresshoff](https://github.com/wgresshoff))
+
+---
+
 # v0.13.1 (Thu Dec 10 2026)
 
 #### 🐛 Bug Fix
