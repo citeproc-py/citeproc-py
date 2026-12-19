@@ -1,5 +1,5 @@
 include LICENSE README.md CHANGELOG.md
-recursive-include citeproc/data/schema *.rnc *.md *.rng
+recursive-include citeproc/data/schema *.rnc *.md *.rng stop-words.json
 recursive-include docs *.html *.css *.png
 recursive-include examples *.py *.csl *.bib
 recursive-include tests *.py *.bib

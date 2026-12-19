@@ -7,6 +7,8 @@ from . import formatter, types
 DATA_PATH = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'data')
 
 SCHEMA_PATH = os.path.join(DATA_PATH, 'schema', 'schemas', 'styles', 'csl.rng')
+STOP_WORDS_PATH = os.path.join(DATA_PATH, 'schema', 'schemas', 'styles',
+                               'stop-words.json')
 LOCALES_PATH = os.path.join(DATA_PATH, 'locales')
 STYLES_PATH = os.path.join(DATA_PATH, 'styles')
 
@@ -40,6 +42,9 @@ with open(os.path.join(LOCALES_PATH, 'locales.json'),
     PRIMARY_DIALECTS = locales_json['primary-dialects']
     LANGUAGE_NAMES = locales_json['language-names']
 
+with open(STOP_WORDS_PATH, encoding='utf-8') as file:
+    STOP_WORDS = json.load(file)['stop-words']
+
 
 from . import _version
 from .frontend import CitationStylesBibliography, CitationStylesStyle
@@ -60,6 +65,8 @@ __all__ = [
     'NUMBERS',
     'PRIMARY_DIALECTS',
     'SCHEMA_PATH',
+    'STOP_WORDS',
+    'STOP_WORDS_PATH',
     'STYLES_PATH',
     'VARIABLES',
     'formatter',
