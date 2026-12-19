@@ -5,7 +5,7 @@ from operator import itemgetter
 
 from lxml import etree
 
-from . import DATES, LANGUAGE_NAMES, NAMES, NUMBERS, PRIMARY_DIALECTS
+from . import DATES, LANGUAGE_NAMES, NAMES, NUMBERS, PRIMARY_DIALECTS, STOP_WORDS
 from .source import DateRange, LiteralDate, VariableError
 from .string import String, join, normalize_seam
 
@@ -410,10 +410,12 @@ class StrippedPeriods:
 
 
 class TextCased:
-    _stop_words = ['a', 'an', 'and', 'as', 'at', 'but', 'by', 'down', 'for',
-                   'from', 'in', 'into', 'nor', 'of', 'on', 'onto', 'or',
-                   'over', 'so', 'the', 'till', 'to', 'up', 'via', 'with',
-                   'yet']
+    # stop words can consist of several words ('because of')
+    _stop_words = {tuple(entry.split()) for entry in STOP_WORDS}
+    # elided stop words are attached to the next word ("d'")
+    _elided_stop_words = tuple(entry.replace("'", apostrophe)
+                               for entry in STOP_WORDS if entry.endswith("'")
+                               for apostrophe in "'\N{RIGHT SINGLE QUOTATION MARK}")
 
     def case(self, text, language=None):
         text_case = self.get('text-case')
@@ -433,17 +435,7 @@ class TextCased:
                     output.append(word)
                 text = ' '.join(output)
             elif text_case == 'title':
-                output = []
-                prev = ':'   # This ensures first word is capitilized
-                for word in text.words():
-                    if word.islower() and (str(word) not in self._stop_words or
-                        prev in (':', '.')):
-                        word = word.capitalize_first()
-                    elif word.islower():  # Lowercase stop words
-                        word = word.soft_lower()
-                    prev = word[-1]
-                    output.append(word)
-                text = ' '.join(output)
+                text = self._title_case(text)
             elif text_case == 'sentence':
                 output = []
                 for i, word in enumerate(text.words()):
@@ -454,6 +446,45 @@ class TextCased:
                     output.append(word)
                 text = ' '.join(output)
         return text
+
+    def _title_case(self, text):
+        words = list(text.words())
+        stop_words = self._find_stop_words(words)
+        output = []
+        prev = ':'   # This ensures first word is capitalized
+        for i, word in enumerate(words):
+            keep_lower = (i in stop_words and prev not in (':', '.')
+                          and i != len(words) - 1)
+            if not keep_lower:
+                word = self._capitalize_parts(word)
+            prev = word[-1]
+            output.append(word)
+        return ' '.join(output)
+
+    def _find_stop_words(self, words):
+        """Return the indices of the words that are (part of) a stop word"""
+        max_length = max(len(entry) for entry in self._stop_words)
+        words = [str(word) for word in words]
+        indices = set()
+        for i, word in enumerate(words):
+            if word.startswith(self._elided_stop_words):
+                indices.add(i)
+            for length in range(1, max_length + 1):
+                if tuple(words[i:i + length]) in self._stop_words:
+                    indices.update(range(i, i + length))
+        return indices
+
+    def _capitalize_parts(self, word):
+        """Capitalize the lowercase parts of a (hyphenated) word. After the
+        first hyphen or dash, stop words ('Out-of-Fashion') and single
+        characters ('07-x') stay lowercase."""
+        parts = re.split('([-\N{EN DASH}\N{EM DASH}])', str(word))
+        for i, part in enumerate(parts):
+            if i > 0 and (len(part) == 1 or (part,) in self._stop_words):
+                continue
+            if part.islower():
+                parts[i] = str(word.__class__(part).capitalize_first())
+        return word.__class__(''.join(parts))
 
 
 # Locale elements

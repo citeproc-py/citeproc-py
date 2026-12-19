@@ -56,6 +56,7 @@ package-data.citeproc = [
             "data/locales/*.xml",
             "data/locales/locales.json",
             "data/schema/schemas/styles/*.rng",
+            "data/schema/schemas/styles/stop-words.json",
             "data/styles/*.csl",
            ]
 [tool.setuptools.dynamic]
