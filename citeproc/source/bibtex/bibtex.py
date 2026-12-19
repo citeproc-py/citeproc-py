@@ -4,7 +4,18 @@ import unicodedata
 from warnings import warn
 
 from ...string import MixedString, NoCase, String
-from ...types import ARTICLE, ARTICLE_JOURNAL, BOOK, CHAPTER, MANUSCRIPT, PAMPHLET, PAPER_CONFERENCE, REPORT, THESIS
+from ...types import (
+    ARTICLE,
+    ARTICLE_JOURNAL,
+    BOOK,
+    CHAPTER,
+    MANUSCRIPT,
+    PAMPHLET,
+    PAPER_CONFERENCE,
+    REPORT,
+    THESIS,
+    WEBPAGE,
+)
 from .. import BibliographySource, Date, DateRange, Name, Reference
 from .bibparse import BibTeXParser
 from .latex import parse_latex
@@ -59,6 +70,7 @@ class BibTeX(BibliographySource):
              'unpublished': MANUSCRIPT,
 
              # non-standard entry types
+             'online': WEBPAGE,
              'thesis': THESIS,
              'report': REPORT,
              }

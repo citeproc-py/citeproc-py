@@ -1,3 +1,4 @@
+from io import StringIO
 from unittest import TestCase
 
 from citeproc.source.bibtex import BibTeX
@@ -5,6 +6,11 @@ from citeproc.source.bibtex.bibtex import parse_name, split_name, split_names
 
 
 class TestBibTeX(TestCase):
+    def test_online_entry(self):
+        source = BibTeX(StringIO('@online{guide, title={User Guide}, year={2024}}'))
+        self.assertEqual(source['guide'].type, 'webpage')
+        self.assertEqual(str(source['guide'].title), 'User Guide')
+
     def test_split_names(self):
         for names, parts in SPLIT_NAMES:
             print(names, split_names(names))
