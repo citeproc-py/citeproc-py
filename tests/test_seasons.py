@@ -69,3 +69,20 @@ def test_season_is_printed_by_name_where_the_month_is_a_number():
     # raised an AssertionError
     check_season(1, 'numeric', 'Spring 2019')
     check_season(1, 'numeric-leading-zeros', 'Spring 2019')
+
+
+def test_season_given_as_text_is_printed_as_it_is():
+    for form in ('long', 'short', 'numeric'):
+        check_season('Spring', form, 'Spring 2019')
+    check_season('Spring/Summer', 'long', 'Spring/Summer 2019')
+
+
+def test_season_given_as_text_is_escaped():
+    check_season('Spring & Summer', 'long', 'Spring &amp; Summer 2019',
+                 output=formatter.html)
+
+
+def test_month_is_preferred_to_a_season():
+    result = cite(MONTH_YEAR.format(form='long'),
+                  {'date-parts': [[2019, 5]], 'season': 'Spring'})
+    assert result == 'May 2019', result

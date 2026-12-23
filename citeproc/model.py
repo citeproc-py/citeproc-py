@@ -1055,8 +1055,10 @@ class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
                 index = date.season
                 term = 'season'
 
+            if term == 'season' and isinstance(index, str):
+                text = String(self.preformat(index))
             # there are no numbers to print for seasons
-            if form in ('long', 'short') or term == 'season':
+            elif form in ('long', 'short') or term == 'season':
                 text = context.get_single_term(name=f'{term}-{index:02}',
                                                form='short' if form == 'short' else None)
             elif form == 'numeric':
