@@ -911,9 +911,12 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
                      for part in parts]
             return [text for text in texts if text is not None]
 
-        # The affixes next to the dash are dropped.
+        # The affixes next to the dash are dropped, as is an era that the end
+        # date repeats.
         closing, opening = begin_parts[-1].get('name'), end_parts[0].get('name')
-        before = render(begin_parts, begin, **{closing: {'suffix': False}})
+        era = Date_Part.era(begin.year) != Date_Part.era(end.year)
+        before = render(begin_parts, begin,
+                        **{closing: {'suffix': False, 'era': era}})
         after = render(end_parts, end, **{opening: {'prefix': False}})
         if not (before and after):
             return None
@@ -1026,10 +1029,17 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
 
 class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
                 StrippedPeriods):
-    def render(self, date, context=None, prefix=True, suffix=True):
-        return self.markup(self.process(date, context), prefix, suffix)
+    def render(self, date, context=None, prefix=True, suffix=True, era=True):
+        return self.markup(self.process(date, context, era), prefix, suffix)
 
-    def process(self, date, context=None):
+    @staticmethod
+    def era(year):
+        """Return the name of the term printed after a year, if any."""
+        if year < 0:
+            return 'bc'
+        return 'ad' if year < 1000 else None
+
+    def process(self, date, context=None, era=True):
         name = self.get('name')
         attrib = self.attrib
 
@@ -1077,10 +1087,9 @@ class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
             form = self.get('form', 'long')
             if form == 'long':
                 text = str(abs(date.year))
-                if date.year < 0:
-                    text += context.get_single_term(name='bc')
-                elif date.year < 1000:
-                    text += context.get_single_term(name='ad')
+                era_term = self.era(date.year)
+                if era and era_term:
+                    text += context.get_single_term(name=era_term)
             elif form == 'short':
                 text = str(date.year)[-2:]
 

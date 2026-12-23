@@ -86,6 +86,11 @@ def test_shared_parts_stay_where_the_style_puts_them():
     check(DAY_MONTH_YEAR, DAYS, '1–4 May 2021')
 
 
+def test_era_shared_by_both_years_is_printed_once():
+    check(YEAR, [[-1000], [-900]], '1000–900 BC')
+    check(YEAR, [[100], [200]], '100–200 AD')
+
+
 def test_different_eras_are_both_printed():
     check(YEAR, [[-100], [50]], '100 BC–50 AD')
     check(YEAR, [[900], [1200]], '900 AD–1200')
