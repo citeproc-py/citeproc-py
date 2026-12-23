@@ -44,6 +44,12 @@ class CitationStylesElement(SomewhatObjectifiedElement):
                         'name-delimiter': ', ',
                         'names-delimiter': ''}
 
+    # forms to try, in this order, when a term lacks the requested form
+    _term_form_fallbacks = {'symbol': ('symbol', 'short', None),
+                            'short': ('short', None),
+                            'verb-short': ('verb-short', 'verb', None),
+                            'verb': ('verb', None)}
+
     def get_root(self):
         return self.getroottree().getroot()
 
@@ -106,11 +112,13 @@ class CitationStylesElement(SomewhatObjectifiedElement):
                         if locale.get(lg_key, main_lg) == main_lg:
                             new_locales.append(locale)
                     locales = new_locales
-            for locale in locales:
-                try:
-                    return locale.get_term(name, form, zero_padded=zero_padded)
-                except IndexError:  # TODO: create custom exception
-                    continue
+            for candidate in self._term_form_fallbacks.get(form, (form,)):
+                for locale in locales:
+                    try:
+                        return locale.get_term(name, candidate,
+                                               zero_padded=zero_padded)
+                    except IndexError:  # TODO: create custom exception
+                        continue
 
     def get_plural_term(self, name, *args, **kwargs):
         """
