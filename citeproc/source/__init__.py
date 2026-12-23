@@ -120,6 +120,17 @@ class Date(DateBase):
         day = self.get('day', 0)
         return f'{year + 10000:05}{month:02}{day:02}'
 
+    def get_part(self, name):
+        """Return the value printed for a date part: a season stands in for a
+        missing month. Return `None` if there is none."""
+        value = self.get(name)
+        if value is None and name == 'month':
+            value = self.get('season')
+        return value
+
+    def has_part(self, name):
+        return self.get_part(name) is not None
+
     def is_nil(self):
         return (self.year == 0 and self.get('month', 0) == 0 and
                 self.get('day', 0) == 0)
