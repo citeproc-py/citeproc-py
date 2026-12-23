@@ -366,10 +366,10 @@ class Formatted:
 
 
 class Affixed:
-    def wrap(self, string):
+    def wrap(self, string, with_prefix=True, with_suffix=True):
         if string is not None:
-            prefix = self.get('prefix', '')
-            suffix = self.get('suffix', '')
+            prefix = self.get('prefix', '') if with_prefix else ''
+            suffix = self.get('suffix', '') if with_suffix else ''
             string = normalize_seam(prefix, string)
             text = prefix + string
             return text + normalize_seam(text, suffix)
@@ -992,18 +992,24 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
         output = []
         for part in self.iterchildren():
             if part.get('name') in show_parts:
-                try:
-                    part_text = part.render(date, context)
-                    if part_text is not None:
-                        if (part.get('name') == 'year' and year_suffix
-                                and item is not None
-                                and not item.get('has_done_year_suffix', False)):
-                            part_text += year_suffix
-                            item.has_done_year_suffix = True
-                        output.append(part_text)
-                except VariableError:
-                    pass
+                part_text = self.render_part(part, date, context, year_suffix,
+                                             item)
+                if part_text is not None:
+                    output.append(part_text)
         return output
+
+    def render_part(self, part, date, context=None, year_suffix=None,
+                    item=None, **options):
+        try:
+            text = part.render(date, context, **options)
+        except VariableError:
+            return None
+        if (text is not None and part.get('name') == 'year' and year_suffix
+                and item is not None
+                and not item.get('has_done_year_suffix', False)):
+            text += year_suffix
+            item.has_done_year_suffix = True
+        return text
 
     def markup(self, text):
         # TODO: fix
@@ -1012,6 +1018,9 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
 
 class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
                 StrippedPeriods):
+    def render(self, date, context=None, prefix=True, suffix=True):
+        return self.markup(self.process(date, context), prefix, suffix)
+
     def process(self, date, context=None):
         name = self.get('name')
         attrib = self.attrib
@@ -1069,9 +1078,10 @@ class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
 
         return text
 
-    def markup(self, text):
+    def markup(self, text, prefix=True, suffix=True):
         if text:
-            return self.wrap(self.format(self.case(self.strip_periods(text))))
+            return self.wrap(self.format(self.case(self.strip_periods(text))),
+                             prefix, suffix)
         else:
             return None
 
