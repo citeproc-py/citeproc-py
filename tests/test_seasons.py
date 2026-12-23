@@ -63,3 +63,9 @@ def test_term_falls_back_to_another_form():
 
 def test_season_uses_the_long_form_if_there_is_no_short_one():
     check_season(1, 'short', 'Spring 2019')
+
+
+def test_season_is_printed_by_name_where_the_month_is_a_number():
+    # raised an AssertionError
+    check_season(1, 'numeric', 'Spring 2019')
+    check_season(1, 'numeric-leading-zeros', 'Spring 2019')

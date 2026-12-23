@@ -1055,15 +1055,14 @@ class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
                 index = date.season
                 term = 'season'
 
-            if form == 'long' or form == 'short':
+            # there are no numbers to print for seasons
+            if form in ('long', 'short') or term == 'season':
                 text = context.get_single_term(name=f'{term}-{index:02}',
                                                form='short' if form == 'short' else None)
-            else:
-                assert term == 'month'
-                if form == 'numeric':
-                    text = f'{index}'
-                elif form == 'numeric-leading-zeros':
-                    text = f'{index:02}'
+            elif form == 'numeric':
+                text = f'{index}'
+            elif form == 'numeric-leading-zeros':
+                text = f'{index:02}'
         elif name == 'year':
             form = self.get('form', 'long')
             if form == 'long':
