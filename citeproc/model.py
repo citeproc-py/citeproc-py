@@ -44,6 +44,12 @@ class CitationStylesElement(SomewhatObjectifiedElement):
                         'name-delimiter': ', ',
                         'names-delimiter': ''}
 
+    # forms to try, in this order, when a term lacks the requested form
+    _term_form_fallbacks = {'symbol': ('symbol', 'short', None),
+                            'short': ('short', None),
+                            'verb-short': ('verb-short', 'verb', None),
+                            'verb': ('verb', None)}
+
     def get_root(self):
         return self.getroottree().getroot()
 
@@ -106,11 +112,13 @@ class CitationStylesElement(SomewhatObjectifiedElement):
                         if locale.get(lg_key, main_lg) == main_lg:
                             new_locales.append(locale)
                     locales = new_locales
-            for locale in locales:
-                try:
-                    return locale.get_term(name, form, zero_padded=zero_padded)
-                except IndexError:  # TODO: create custom exception
-                    continue
+            for candidate in self._term_form_fallbacks.get(form, (form,)):
+                for locale in locales:
+                    try:
+                        return locale.get_term(name, candidate,
+                                               zero_padded=zero_padded)
+                    except IndexError:  # TODO: create custom exception
+                        continue
 
     def get_plural_term(self, name, *args, **kwargs):
         """
@@ -1047,15 +1055,16 @@ class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
                 index = date.season
                 term = 'season'
 
-            if form == 'long' or form == 'short':
+            if term == 'season' and isinstance(index, str):
+                text = String(self.preformat(index))
+            # there are no numbers to print for seasons
+            elif form in ('long', 'short') or term == 'season':
                 text = context.get_single_term(name=f'{term}-{index:02}',
                                                form='short' if form == 'short' else None)
-            else:
-                assert term == 'month'
-                if form == 'numeric':
-                    text = f'{index}'
-                elif form == 'numeric-leading-zeros':
-                    text = f'{index:02}'
+            elif form == 'numeric':
+                text = f'{index}'
+            elif form == 'numeric-leading-zeros':
+                text = f'{index:02}'
         elif name == 'year':
             form = self.get('form', 'long')
             if form == 'long':
