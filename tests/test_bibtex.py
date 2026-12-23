@@ -1,3 +1,4 @@
+from io import StringIO
 from unittest import TestCase
 
 from citeproc.source.bibtex import BibTeX
@@ -5,6 +6,35 @@ from citeproc.source.bibtex.bibtex import parse_name, split_name, split_names
 
 
 class TestBibTeX(TestCase):
+    def test_bibliographic_issuing_institution(self):
+        source = BibTeX(StringIO(r"""
+            @mastersthesis{m, school={North {R}esearch University}}
+            @phdthesis{p, school={West University}}
+            @techreport{r, institution={Research \& Learning Council}}
+            @thesis{t, institution={Graduate Institute}}
+            @report{b, institution={Field Institute}}
+        """))
+        for key, publisher in (
+            ('m', 'North Research University'), ('p', 'West University'),
+            ('r', 'Research & Learning Council'), ('t', 'Graduate Institute'),
+            ('b', 'Field Institute'),
+        ):
+            with self.subTest(key=key):
+                self.assertEqual(str(source[key].get('publisher')), publisher)
+
+    def test_explicit_publisher_takes_precedence_over_institution_fields(self):
+        source = BibTeX(StringIO("""
+            @phdthesis{first, publisher={University Press}, school={University}}
+            @techreport{last, institution={Institute}, publisher={Institute Press}}
+        """))
+        self.assertEqual(str(source['first']['publisher']), 'University Press')
+        self.assertEqual(str(source['last']['publisher']), 'Institute Press')
+
+    def test_school_is_not_a_publisher_for_unrelated_entry_types(self):
+        with self.assertWarnsRegex(UserWarning, "Unsupported BibTeX field 'school'"):
+            source = BibTeX(StringIO('@book{b, school={Unrelated School}}'))
+        self.assertNotIn('publisher', source['b'])
+
     def test_split_names(self):
         for names, parts in SPLIT_NAMES:
             print(names, split_names(names))
