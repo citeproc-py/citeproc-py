@@ -366,10 +366,10 @@ class Formatted:
 
 
 class Affixed:
-    def wrap(self, string):
+    def wrap(self, string, with_prefix=True, with_suffix=True):
         if string is not None:
-            prefix = self.get('prefix', '')
-            suffix = self.get('suffix', '')
+            prefix = self.get('prefix', '') if with_prefix else ''
+            suffix = self.get('suffix', '') if with_suffix else ''
             string = normalize_seam(prefix, string)
             text = prefix + string
             return text + normalize_seam(text, suffix)
@@ -879,52 +879,63 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
 
     def render_date_range(self, date_range, show_parts=None, context=None,
                           year_suffix=None, item=None):
-        same_show_parts = []
-        if date_range.end.is_nil():
-            same = None
-            diff_begin = self.render_single_date(date_range.begin, show_parts,
-                                                 context, year_suffix, item)
-            diff_end = ''
-        else:
-            if date_range.begin.year == date_range.end.year:
-                show_parts.remove('year')
-                same_show_parts.append('year')
-                try:
-                    if ('month' in show_parts and
-                        date_range.begin.month == date_range.end.month):
-                        show_parts.remove('month')
-                        same_show_parts.append('month')
-                        try:
-                            if ('day' in show_parts and
-                                date_range.begin.day == date_range.end.day):
-                                show_parts.remove('day')
-                                same_show_parts.append('day')
-                        except AttributeError:
-                            show_parts.remove('day')
-                except AttributeError:
-                    show_parts.remove('month')
+        """Render a date range, printing what both dates share only once.
 
-            same = self.render_single_date(
-                date_range.end, same_show_parts, context, year_suffix, item,
-            )
-            diff_begin = self.render_single_date(
-                date_range.begin, show_parts, context, year_suffix, item,
-            )
-            diff_end = self.render_single_date(
-                date_range.end, show_parts, context, year_suffix, item,
-            )
+        The date parts are kept in the order of the style. Those from the first
+        to the last that differs are rendered for both dates."""
+        begin, end = date_range.begin, date_range.end
+        if end.is_nil():
+            text = self.render_single_date(begin, show_parts, context,
+                                           year_suffix, item)
+            return text.rstrip() + self.unicode_character('EN DASH') if text else None
 
-        if not (diff_begin and diff_begin):
+        differing = self.differing_parts(begin, end)
+        elements = [part for part in self.iterchildren()
+                    if part.get('name') in show_parts
+                    and (begin.has_part(part.get('name'))
+                         or end.has_part(part.get('name')))]
+        indices = [i for i, part in enumerate(elements)
+                   if part.get('name') in differing]
+        first, last = (indices[0], indices[-1] + 1) if indices else (0, 0)
+        begin_parts, end_parts = (
+            [part for part in elements[first:last]
+             if date.has_part(part.get('name'))] for date in (begin, end))
+        if not (begin_parts and end_parts):
+            # nothing that is printed differs
+            return self.render_single_date(begin, show_parts, context,
+                                           year_suffix, item)
+
+        def render(parts, date, year_suffix=year_suffix, **options):
+            texts = [self.render_part(part, date, context, year_suffix, item,
+                                      **options.get(part.get('name'), {}))
+                     for part in parts]
+            return [text for text in texts if text is not None]
+
+        # The affixes next to the dash are dropped, as is an era that the end
+        # date repeats.
+        closing, opening = begin_parts[-1].get('name'), end_parts[0].get('name')
+        era = Date_Part.era(begin.year) != Date_Part.era(end.year)
+        before = render(begin_parts, begin, None,
+                        **{closing: {'suffix': False, 'era': era}})
+        after = render(end_parts, end, **{opening: {'prefix': False}})
+        if not (before and after):
             return None
+        dash = self.unicode_character('EN DASH')
 
-        diff = (diff_begin.rstrip() + self.unicode_character('EN DASH') +
-                diff_end)
-        if same:
-            text = context.join([diff, same.rstrip()])
-        else:
-            text = diff
+        style_context = context if self.is_locale_date() else self
+        return style_context.join([*render(elements[:first], end),
+                                   *before[:-1], before[-1] + dash + after[0],
+                                   *after[1:],
+                                   *render(elements[last:], end)])
 
-        return text
+    @staticmethod
+    def differing_parts(begin, end):
+        """Return the largest date part that differs and all smaller ones."""
+        names = ('year', 'month', 'day')
+        for i, name in enumerate(names):
+            if begin.get_part(name) != end.get_part(name):
+                return names[i:]
+        return ()
 
     def process(self, item, variable=None, show_parts=None, context=None,
                 render_layout=None, **kwargs):
@@ -992,18 +1003,24 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
         output = []
         for part in self.iterchildren():
             if part.get('name') in show_parts:
-                try:
-                    part_text = part.render(date, context)
-                    if part_text is not None:
-                        if (part.get('name') == 'year' and year_suffix
-                                and item is not None
-                                and not item.get('has_done_year_suffix', False)):
-                            part_text += year_suffix
-                            item.has_done_year_suffix = True
-                        output.append(part_text)
-                except VariableError:
-                    pass
+                part_text = self.render_part(part, date, context, year_suffix,
+                                             item)
+                if part_text is not None:
+                    output.append(part_text)
         return output
+
+    def render_part(self, part, date, context=None, year_suffix=None,
+                    item=None, **options):
+        try:
+            text = part.render(date, context, **options)
+        except VariableError:
+            return None
+        if (text is not None and part.get('name') == 'year' and year_suffix
+                and item is not None
+                and not item.get('has_done_year_suffix', False)):
+            text += year_suffix
+            item.has_done_year_suffix = True
+        return text
 
     def markup(self, text):
         # TODO: fix
@@ -1012,7 +1029,17 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
 
 class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
                 StrippedPeriods):
-    def process(self, date, context=None):
+    def render(self, date, context=None, prefix=True, suffix=True, era=True):
+        return self.markup(self.process(date, context, era), prefix, suffix)
+
+    @staticmethod
+    def era(year):
+        """Return the name of the term printed after a year, if any."""
+        if year < 0:
+            return 'bc'
+        return 'ad' if year < 1000 else None
+
+    def process(self, date, context=None, era=True):
         name = self.get('name')
         attrib = self.attrib
 
@@ -1060,18 +1087,18 @@ class Date_Part(CitationStylesElement, Formatted, Affixed, TextCased,
             form = self.get('form', 'long')
             if form == 'long':
                 text = str(abs(date.year))
-                if date.year < 0:
-                    text += context.get_single_term(name='bc')
-                elif date.year < 1000:
-                    text += context.get_single_term(name='ad')
+                era_term = self.era(date.year)
+                if era and era_term:
+                    text += context.get_single_term(name=era_term)
             elif form == 'short':
                 text = str(date.year)[-2:]
 
         return text
 
-    def markup(self, text):
+    def markup(self, text, prefix=True, suffix=True):
         if text:
-            return self.wrap(self.format(self.case(self.strip_periods(text))))
+            return self.wrap(self.format(self.case(self.strip_periods(text))),
+                             prefix, suffix)
         else:
             return None
 
