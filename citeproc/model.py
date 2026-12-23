@@ -905,7 +905,7 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
             return self.render_single_date(begin, show_parts, context,
                                            year_suffix, item)
 
-        def render(parts, date, **options):
+        def render(parts, date, year_suffix=year_suffix, **options):
             texts = [self.render_part(part, date, context, year_suffix, item,
                                       **options.get(part.get('name'), {}))
                      for part in parts]
@@ -915,7 +915,7 @@ class Date(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
         # date repeats.
         closing, opening = begin_parts[-1].get('name'), end_parts[0].get('name')
         era = Date_Part.era(begin.year) != Date_Part.era(end.year)
-        before = render(begin_parts, begin,
+        before = render(begin_parts, begin, None,
                         **{closing: {'suffix': False, 'era': era}})
         after = render(end_parts, end, **{opening: {'prefix': False}})
         if not (before and after):

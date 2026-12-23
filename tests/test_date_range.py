@@ -104,3 +104,8 @@ def test_dates_of_different_precision():
 
 def test_open_range():
     check(TEXT, [[2021, 5], [0]], 'May 2021–')
+
+
+def test_year_suffix_follows_the_whole_range():
+    check(YEAR, [[2003], [2005]], '2003–2005a; 2003–2005b', items=2)
+    check(YEAR, MONTHS, '2021a; 2021b', items=2)
