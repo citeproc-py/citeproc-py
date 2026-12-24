@@ -91,7 +91,7 @@ class CitationStylesElement(SomewhatObjectifiedElement):
         return self.markup(self.process(*args, **kwargs))
 
     # TODO: Locale methods
-    def get_term(self, name, form=None, fallback_locale=True, zero_padded=False):
+    def get_term(self, name, form=None, fallback_locale=True, matches=None):
         lg_key = '{http://www.w3.org/XML/1998/namespace}lang'
         if isinstance(self.get_root(), Locale):
             return self.get_root().get_term(name, form)
@@ -108,7 +108,7 @@ class CitationStylesElement(SomewhatObjectifiedElement):
                     locales = new_locales
             for locale in locales:
                 try:
-                    return locale.get_term(name, form, zero_padded=zero_padded)
+                    return locale.get_term(name, form, matches=matches)
                 except IndexError:  # TODO: create custom exception
                     continue
 
@@ -221,15 +221,17 @@ class Locale(CitationStylesElement):
     _default_options = {'limit-day-ordinals-to-day-1': 'false',
                         'punctuation-in-quote': 'false'}
 
-    def get_term(self, name, form=None, zero_padded=False):
+    def get_term(self, name, form=None, matches=None):
         attributes = f"@name='{name}'"
         if form is not None:
             attributes += f" and @form='{form}'"
         else:
             attributes += ' and not(@form)'
-        if zero_padded:
-            attributes += "and not(@match='whole-number')"
-            attributes += "and not(@match='last-two-digits')"
+        if matches is not None:
+            # values of the "match" attribute to accept, None for its default
+            tests = ['not(@match)' if match is None else f"@match='{match}'"
+                     for match in matches]
+            attributes += f' and ({" or ".join(tests)})'
         expr = f'./cs:term[{attributes}]'
         try:
             return self.terms.xpath_search(expr)[0]
@@ -1728,26 +1730,25 @@ class Else(CitationStylesElement, Parent):
 # utility functions
 
 def to_ordinal(number, context):
+    # "ordinal-00" to "ordinal-09" match the last digit of the number unless
+    # their "match" attribute says otherwise, "ordinal-10" to "ordinal-99"
+    # match its last two digits
+    last_digit = f'ordinal-{number % 10:02}'
+    last_two_digits = f'ordinal-{number % 100:02}'
+    candidates = []
+    if number < 100:
+        candidates.append((last_two_digits, None))
+    candidates += [(last_two_digits, ('last-two-digits', )
+                    if number % 100 < 10 else (None, 'last-two-digits')),
+                   (last_digit, (None, 'last-digit')),
+                   ('ordinal', None)]
+
     def _find_ordinal(fallback_locale):
-        if len(str(number)) == 1:
-            ordinal_term = f'ordinal-{number:02}'
-        else:
-            ordinal_term = f'ordinal-{number}'
-
-        if (term := context.get_single_term(name=ordinal_term,
-                                            fallback_locale=fallback_locale,
-                                            zero_padded=False)):
-            return term
-
-        ordinal_term = f'ordinal-{int(str(number)[-1]):02}'
-        if (term := context.get_single_term(name=ordinal_term,
-                                            fallback_locale=fallback_locale,
-                                            zero_padded=True)):
-            return term
-
-        return context.get_single_term(name='ordinal',
-                                       fallback_locale=fallback_locale,
-                                       zero_padded=False)
+        for name, matches in candidates:
+            if (term := context.get_single_term(name=name, matches=matches,
+                                                fallback_locale=fallback_locale)):
+                return term
+        return ''
 
     result = _find_ordinal(fallback_locale=False)
     if not result:
