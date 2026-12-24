@@ -36,6 +36,7 @@ class CitationStylesElement(SomewhatObjectifiedElement):
                         'et-al-subsequent-min': 0,
                         'et-al-subsequent-use-first': 1,
                         'et-al-use-last': 'false',
+                        'initialize': 'true',
                         'initialize-with': None,
                         'name-as-sort-order': None,
                         'sort-separator': ', ',
@@ -1223,7 +1224,7 @@ class Name(CitationStylesElement, Formatted, Affixed, Delimited):
             else:
                 value = self.get(name, parent.get_option(name))
 
-        if name in ('initialize-with-hyphen', 'et-al-use-last'):
+        if name in ('initialize', 'initialize-with-hyphen', 'et-al-use-last'):
             value = value.lower() == 'true'
         elif name.startswith('et-al'):
             value = int(value)
@@ -1323,7 +1324,10 @@ class Name(CitationStylesElement, Formatted, Affixed, Delimited):
                     given_level = _disambig.givens[nameset_index][i]
 
                 if given is not None and initialize_with is not None and given_level != 2:
-                    given = self.initialize(given, initialize_with, context)
+                    if get_option('initialize'):
+                        given = self.initialize(given, initialize_with, context)
+                    else:
+                        given = self.mark_initials(given, initialize_with)
 
                 if form == 'long':
                     if (name_as_sort_order == 'all' or
@@ -1403,6 +1407,22 @@ class Name(CitationStylesElement, Formatted, Affixed, Delimited):
             # remove double spaces
             hyphen_result = ' '.join(hyphen_result.split())
             result_parts.append(hyphen_result)
+        return '-'.join(result_parts)
+
+    def mark_initials(self, given, mark):
+        """Add the mark after the initials that are already in the name, and
+        keep the names that are written in full."""
+        result_parts = []
+        for hyphen_part in given.split('-'):
+            result = ''
+            for part, period in re.findall(r'([^\s.]+)(\.?)', str(hyphen_part)):
+                if period or (len(part) == 1 and part.isupper()):
+                    result += part + mark
+                else:
+                    if result and not result.endswith(' '):
+                        result += ' '
+                    result += part + ' '
+            result_parts.append(result.strip())
         return '-'.join(result_parts)
 
     def markup(self, text):
