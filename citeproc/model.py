@@ -1165,6 +1165,9 @@ class Names(CitationStylesElement, Parent, Formatted, Affixed, Delimited):
                     item, role, context=context,
                     nameset_index=nameset_index, **kwargs,
                 )
+                if isinstance(text, int):  # form="count", summed up below
+                    output.append(text)
+                    continue
                 plural = len(item.reference[role]) > 1
                 try:
                     if ed_trans:
@@ -1300,9 +1303,10 @@ class Name(CitationStylesElement, Formatted, Affixed, Delimited):
         et_al = self.et_al()
         output = []
         if form == 'count':
-            count = min(len(names), et_al_use_first)
-            output.append(count)
-            return sum(output)
+            count = len(names)
+            if et_al_min and count >= et_al_min:
+                count = min(count, et_al_use_first)
+            return count
         else:
             et_al_truncate = (len(names) > 1 and et_al_min and
                               len(names) >= et_al_min
@@ -1406,7 +1410,9 @@ class Name(CitationStylesElement, Formatted, Affixed, Delimited):
         return '-'.join(result_parts)
 
     def markup(self, text):
-        if text:
+        if isinstance(text, int):
+            return text
+        elif text:
             return self.wrap(self.format(text))
         else:
             return None
