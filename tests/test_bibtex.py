@@ -1,3 +1,4 @@
+from io import StringIO
 from unittest import TestCase
 
 from citeproc.source.bibtex import BibTeX
@@ -5,6 +6,19 @@ from citeproc.source.bibtex.bibtex import parse_name, split_name, split_names
 
 
 class TestBibTeX(TestCase):
+    def test_issue_and_number(self):
+        for fields, issue, number in [
+            ('number = {4}', 4, None),
+            ('issue = {4}', 4, None),
+            ('issue = {4}, number = {11}', 4, 11),
+            ('number = {11}, issue = {4}', 4, 11),
+            ('issue = {3-4}, number = {S1}', '3-4', 'S1'),
+        ]:
+            with self.subTest(fields=fields):
+                reference = BibTeX(StringIO(f'@article{{key, {fields}}}'))['key']
+                self.assertEqual(reference.get('issue'), issue)
+                self.assertEqual(reference.get('number'), number)
+
     def test_split_names(self):
         for names, parts in SPLIT_NAMES:
             print(names, split_names(names))

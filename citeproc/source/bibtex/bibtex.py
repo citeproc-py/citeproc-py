@@ -40,6 +40,7 @@ class BibTeX(BibliographySource):
 
               # non-standard fields
               'isbn': 'ISBN',
+              'issue': 'issue',
               'issn': 'ISSN'}
 
     types = {  # standard entry types
@@ -86,7 +87,10 @@ class BibTeX(BibliographySource):
                 if field not in ('year', 'month', 'filename'):
                     warn(f"Unsupported BibTeX field '{field}'", stacklevel=3)
                 continue
-            if field in ('number', 'volume'):
+            # bibutils emits both fields when the issue and number are distinct.
+            if field == 'number' and 'issue' in bibtex_entry:
+                csl_field = 'number'
+            if field in ('issue', 'number', 'volume'):
                 try:
                     value = int(value)
                 except ValueError:
