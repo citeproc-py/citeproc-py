@@ -228,12 +228,13 @@ class BibTeX(BibliographySource):
         fields = bibtex_entry
         if csl_type in (THESIS, REPORT):
             fields = bibtex_entry.copy()
-            # Expose the issuing body to styles without overriding an explicit publisher.
+            # Expose the issuing body to styles without overriding a nonempty publisher.
             aliases = ('school', 'institution') if csl_type == THESIS else ('institution',)
             for alias in aliases:
                 if alias in fields:
                     issuer = fields.pop(alias)
-                    fields.setdefault('publisher', issuer)
+                    if not str(fields.get('publisher', '')).strip():
+                        fields['publisher'] = issuer
         csl_fields = self._bibtex_to_csl(fields)
         csl_date = self._bibtex_to_csl_date(bibtex_entry)
         if csl_date:

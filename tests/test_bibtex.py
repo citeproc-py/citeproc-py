@@ -25,15 +25,48 @@ class TestBibTeX(TestCase):
     def test_explicit_publisher_takes_precedence_over_institution_fields(self):
         source = BibTeX(StringIO("""
             @phdthesis{first, publisher={University Press}, school={University}}
+            @phdthesis{second, school={University}, publisher={University Press}}
+            @techreport{third, publisher={Institute Press}, institution={Institute}}
             @techreport{last, institution={Institute}, publisher={Institute Press}}
+            @report{numeric, publisher=0, institution={Institute}}
         """))
-        self.assertEqual(str(source['first']['publisher']), 'University Press')
-        self.assertEqual(str(source['last']['publisher']), 'Institute Press')
+        for key, publisher in (
+            ('first', 'University Press'), ('second', 'University Press'),
+            ('third', 'Institute Press'), ('last', 'Institute Press'), ('numeric', '0'),
+        ):
+            with self.subTest(key=key):
+                self.assertEqual(str(source[key]['publisher']), publisher)
+
+    def test_empty_publisher_falls_back_to_issuing_institution(self):
+        source = BibTeX(StringIO("""
+            @phdthesis{first, publisher={}, school={University}}
+            @phdthesis{second, school={University}, publisher={}}
+            @techreport{third, publisher={}, institution={Institute}}
+            @techreport{last, institution={Institute}, publisher={}}
+            @thesis{quoted, publisher="", institution={Institute}}
+            @report{blank, institution={Institute}, publisher={   }}
+            @thesis{alias, school={}, institution={Institute}}
+            @thesis{both, institution={Institute}, school={University}, publisher={}}
+        """))
+        for key, publisher in (
+            ('first', 'University'), ('second', 'University'),
+            ('third', 'Institute'), ('last', 'Institute'),
+            ('quoted', 'Institute'), ('blank', 'Institute'),
+            ('alias', 'Institute'), ('both', 'University'),
+        ):
+            with self.subTest(key=key):
+                self.assertEqual(str(source[key]['publisher']), publisher)
 
     def test_school_is_not_a_publisher_for_unrelated_entry_types(self):
         with self.assertWarnsRegex(UserWarning, "Unsupported BibTeX field 'school'"):
-            source = BibTeX(StringIO('@book{b, school={Unrelated School}}'))
+            source = BibTeX(StringIO("""
+                @book{b, school={Unrelated School}}
+                @book{empty, publisher={}, school={Unrelated School}}
+                @book{explicit, publisher={Press}, school={Unrelated School}}
+            """))
         self.assertNotIn('publisher', source['b'])
+        self.assertEqual(str(source['empty']['publisher']), '')
+        self.assertEqual(str(source['explicit']['publisher']), 'Press')
 
     def test_split_names(self):
         for names, parts in SPLIT_NAMES:
