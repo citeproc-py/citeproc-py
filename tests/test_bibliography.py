@@ -10,6 +10,7 @@ from citeproc import (
     formatter,
     source,
 )
+from citeproc.string import MixedString, NoCase, String
 
 template = {
         'type': 'book',
@@ -27,6 +28,77 @@ def _pp(string):
     # varies by locale, but it is the only token that starts with a digit (the
     # year is parenthesized), so pick that token out.
     return next(word for word in string.split(' ') if word[:1].isdigit())
+
+
+class TestTextCase(TestCase):
+    def render(self, layout, **fields):
+        style = CitationStylesStyle(BytesIO(f'''
+            <style xmlns="http://purl.org/net/xbiblio/csl" version="1.0">
+              <citation><layout><text variable="title"/></layout></citation>
+              <bibliography><layout>{layout}</layout></bibliography>
+            </style>
+        '''.encode()), validate=False)
+        entries = source.json.CiteProcJSON([{'id': 'book', 'type': 'book', **fields}])
+        bibliography = CitationStylesBibliography(style, entries, formatter.html)
+        bibliography.register(Citation([CitationItem('book')]))
+        return str(bibliography.bibliography()[0])
+
+    def test_capitalize_first_given_name(self):
+        class GivenName(str):
+            pass
+
+        layout = '''<names variable="author"><name>
+                      <name-part name="given" text-case="capitalize-first" prefix="(" suffix=")"/>
+                    </name></names>'''
+        assert self.render(layout, author=[{'given': 'joAnn', 'family': 'Lee'}]) == '(JoAnn) Lee'
+        assert self.render(layout, author=[{'given': GivenName('joAnn'), 'family': 'Lee'}]) == '(JoAnn) Lee'
+        assert self.render(layout, author=[{'given': NoCase('joAnn'), 'family': 'Lee'}]) == '(joAnn) Lee'
+
+    def test_capitalize_all_family_name(self):
+        layout = '''<names variable="author"><name>
+                      <name-part name="family" text-case="capitalize-all" font-style="italic"/>
+                    </name></names>'''
+        assert self.render(layout, author=[{'family': 'van berg'}]) == '<i>Van Berg</i>'
+
+    def test_skip_missing_name_parts(self):
+        layout = '''<names variable="author"><name>
+                      <name-part name="given" text-case="capitalize-first" prefix="(" suffix=")"/>
+                      <name-part name="family" text-case="capitalize-first" prefix="[" suffix="]"/>
+                    </name></names>'''
+        assert self.render(layout, author=[{'literal': 'Club'}, {'given': 'Pat'}]) == '[Club], (Pat)'
+
+    def test_capitalize_first_roman_number(self):
+        layout = '<number variable="volume" form="roman" text-case="capitalize-first"/>'
+        assert self.render(layout, volume=4) == 'Iv'
+
+    def test_capitalize_ordinal(self):
+        for case in ('capitalize-first', 'capitalize-all'):
+            layout = f'<number variable="edition" form="ordinal" text-case="{case}"/>'
+            assert self.render(layout, edition=1) == '1st'
+
+    def test_mixed_words_preserve_protected_segments(self):
+        protected = NoCase('eInk')
+        text = MixedString(['1', String('st '), protected, String(' display')])
+        words = list(text.words())
+        assert words == ['1st', 'eInk', 'display']
+        assert isinstance(words[1], NoCase)
+
+    def test_capitalize_page_range(self):
+        layout = '<text variable="page" text-case="capitalize-all"/>'
+        assert self.render(layout, page='iv-viii') == 'Iv–viii'
+
+    def test_numeric_citation_number(self):
+        layout = '<text variable="citation-number" text-case="sentence"/>'
+        assert self.render(layout) == '1'
+
+    def test_empty_segment_before_protected_text(self):
+        layout = '<text variable="title" strip-periods="true" text-case="capitalize-first"/>'
+        assert self.render(layout, title='.<span class="nocase">eInk</span>') == 'eInk'
+
+    def test_capitalize_all_preserves_nocase(self):
+        layout = '<text variable="title" text-case="capitalize-all"/>'
+        title = 'using <span class="nocase">eInk</span> displays'
+        assert self.render(layout, title=title) == 'Using eInk Displays'
 
 
 class TestBibliographyGeneration(TestCase):
