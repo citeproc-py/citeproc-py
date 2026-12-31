@@ -1,5 +1,6 @@
 
 from functools import wraps
+from itertools import groupby
 
 # Punctuation characters that should not be duplicated when two of them end up
 # adjacent at a concatenation seam (e.g. a suffix '.' following text that
@@ -85,7 +86,7 @@ class String(str):
         return self.upper()
 
     def capitalize_first(self):
-        return self.__class__(self[0].upper() + self[1:])
+        return self.__class__(self[:1].upper() + self[1:])
 
     def words(self):
         for word in self.split():
@@ -133,9 +134,13 @@ class MixedString(list):
         return self.__class__([string.title() for string in self])
 
     def capitalize_first(self):
-        self_iter = iter(self)
-        output = [next(self_iter).capitalize_first()]
-        output += [string for string in self_iter]
+        output = list(self)
+        for i, segment in enumerate(output):
+            if segment:
+                if not isinstance(segment, (String, MixedString)):
+                    segment = String(segment)
+                output[i] = segment.capitalize_first()
+                break
         return self.__class__(output)
 
     def isupper(self):
@@ -151,8 +156,18 @@ class MixedString(list):
         return self.__class__(reversed(output))
 
     def words(self):
-        for string in self:
-            yield from string.words()
+        # A word can span plain text and a String (e.g. '1' + 'st').
+        # Keep existing word boundaries and protected spans otherwise.
+        def can_merge(segment):
+            return type(segment) is String or not isinstance(segment, (String, MixedString))
+
+        for merge, group in groupby(self, can_merge):
+            segments = list(group)
+            if merge and any(not isinstance(s, String) for s in segments):
+                yield from String(''.join(map(str, segments))).words()
+            else:
+                for segment in segments:
+                    yield from segment.words()
 
 
 class NoCase(String):

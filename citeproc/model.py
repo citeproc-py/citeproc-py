@@ -417,9 +417,14 @@ class TextCased:
 
     def case(self, text, language=None):
         text_case = self.get('text-case')
-        if text_case is not None:
+        if text and text_case is not None:
             if language != 'en' and text_case == 'title':
                 return text
+            # Name parts and formatted numbers can be plain strings. Use
+            # String's casing methods without replacing protected segments.
+            plain = isinstance(text, (str, int, float)) and not isinstance(text, String)
+            if plain:
+                text = String(text)
             if text_case == 'lowercase':
                 text = text.lower()
             elif text_case == 'uppercase':
@@ -453,6 +458,8 @@ class TextCased:
                         word = word.capitalize_first()
                     output.append(word)
                 text = ' '.join(output)
+            if plain:
+                text = str(text)
         return text
 
 
@@ -1414,10 +1421,11 @@ class Name(CitationStylesElement, Formatted, Affixed, Delimited):
 
 class Name_Part(CitationStylesElement, Formatted, Affixed, TextCased):
     def format_part(self, given, family):
-        if self.get('name') == 'given':
-            given = self.wrap(self.format(self.case(given)))
-        elif self.get('name') == 'family':
-            family = self.wrap(self.format(self.case(family)))
+        # Affixes may produce a MixedString. Name assembles these with str.join.
+        if self.get('name') == 'given' and given:
+            given = str(self.wrap(self.format(self.case(given))))
+        elif self.get('name') == 'family' and family:
+            family = str(self.wrap(self.format(self.case(family))))
         return given, family
 
 
