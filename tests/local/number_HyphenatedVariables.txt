@@ -1,0 +1,95 @@
+>>===== MODE =====>>
+citation
+<<===== MODE =====<<
+
+
+>>===== DESCRIPTION =====>>
+`cs:number` renders the number variables whose names contain a hyphen, such as
+`collection-number`, just like `volume`. Variables that the item does not carry
+are still left out.
+<<===== DESCRIPTION =====<<
+
+
+>>===== RESULT =====>>
+Title, 12, 3rd, 250, iv
+Another Title, 5a, 7th–9th
+Third Title
+<<===== RESULT =====<<
+
+
+>>===== CITATION-ITEMS =====>>
+[
+    [
+        {
+            "id": "ITEM-1"
+        }
+    ],
+    [
+        {
+            "id": "ITEM-2"
+        }
+    ],
+    [
+        {
+            "id": "ITEM-3"
+        }
+    ]
+]
+<<===== CITATION-ITEMS =====<<
+
+
+>>===== CSL =====>>
+<style
+      xmlns="http://purl.org/net/xbiblio/csl"
+      class="in-text"
+      version="1.0">
+  <info>
+    <id />
+    <title />
+    <updated>2026-12-30T00:00:00+00:00</updated>
+  </info>
+  <citation>
+    <layout>
+      <group delimiter=", ">
+        <text variable="title"/>
+        <number variable="collection-number"/>
+        <number variable="chapter-number" form="ordinal"/>
+        <number variable="number-of-pages"/>
+        <number variable="number-of-volumes" form="roman"/>
+      </group>
+    </layout>
+  </citation>
+</style>
+<<===== CSL =====<<
+
+
+>>===== INPUT =====>>
+[
+    {
+        "id": "ITEM-1",
+        "type": "book",
+        "title": "Title",
+        "collection-number": 12,
+        "chapter-number": "3",
+        "number-of-pages": "250",
+        "number-of-volumes": 4
+    },
+    {
+        "id": "ITEM-2",
+        "type": "book",
+        "title": "Another Title",
+        "collection-number": "5a",
+        "chapter-number": "7-9"
+    },
+    {
+        "id": "ITEM-3",
+        "type": "book",
+        "title": "Third Title"
+    }
+]
+<<===== INPUT =====<<
+
+
+>>===== VERSION =====>>
+1.0
+<<===== VERSION =====<<

@@ -1,0 +1,99 @@
+>>===== MODE =====>>
+citation
+<<===== MODE =====<<
+
+
+>>===== DESCRIPTION =====>>
+CSL 1.0.2 says of the `plural` attribute of `cs:label` that the content of
+`number-of-pages` and `number-of-volumes` is plural if the number is higher than
+1. A value that is not a plain number does not raise an error.
+<<===== DESCRIPTION =====<<
+
+
+>>===== RESULT =====>>
+Title, volume 1, page 1
+Another Title, volumes 3, pages 250
+Third Title, volumes 2-3, page xii
+<<===== RESULT =====<<
+
+
+>>===== CITATION-ITEMS =====>>
+[
+    [
+        {
+            "id": "ITEM-1"
+        }
+    ],
+    [
+        {
+            "id": "ITEM-2"
+        }
+    ],
+    [
+        {
+            "id": "ITEM-3"
+        }
+    ]
+]
+<<===== CITATION-ITEMS =====<<
+
+
+>>===== CSL =====>>
+<style
+      xmlns="http://purl.org/net/xbiblio/csl"
+      class="in-text"
+      version="1.0">
+  <info>
+    <id />
+    <title />
+    <updated>2026-12-30T00:00:00+00:00</updated>
+  </info>
+  <citation>
+    <layout>
+      <group delimiter=", ">
+        <text variable="title"/>
+        <group delimiter=" ">
+          <label variable="number-of-volumes"/>
+          <text variable="number-of-volumes"/>
+        </group>
+        <group delimiter=" ">
+          <label variable="number-of-pages"/>
+          <text variable="number-of-pages"/>
+        </group>
+      </group>
+    </layout>
+  </citation>
+</style>
+<<===== CSL =====<<
+
+
+>>===== INPUT =====>>
+[
+    {
+        "id": "ITEM-1",
+        "type": "book",
+        "title": "Title",
+        "number-of-volumes": 1,
+        "number-of-pages": "1"
+    },
+    {
+        "id": "ITEM-2",
+        "type": "book",
+        "title": "Another Title",
+        "number-of-volumes": 3,
+        "number-of-pages": "250"
+    },
+    {
+        "id": "ITEM-3",
+        "type": "book",
+        "title": "Third Title",
+        "number-of-volumes": "2-3",
+        "number-of-pages": "xii"
+    }
+]
+<<===== INPUT =====<<
+
+
+>>===== VERSION =====>>
+1.0
+<<===== VERSION =====<<
