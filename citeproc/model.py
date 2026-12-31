@@ -1092,7 +1092,7 @@ class Number(CitationStylesElement, FormatNumber, Formatted, Affixed, Displayed,
         elif variable == 'page-first':
             value = item.reference.page
         else:
-            value = item.reference[variable]
+            value = item.reference[variable.replace('-', '_')]
         return self._process(value, variable)
 
     def format_number(self, number):
@@ -1537,10 +1537,11 @@ class Label(CitationStylesElement, Formatted, Affixed, StrippedPeriods,
             except VariableError:
                 return False
 
-        if variable.startswith('number-of') and int(item[variable]) > 1:
-            return True
+        value = str(value).strip()
+        if variable.startswith('number-of') and value.isdecimal():
+            return int(value) > 1
         else:
-            return self.RE_MULTIPLE_NUMBERS.search(str(value)) is not None
+            return self.RE_MULTIPLE_NUMBERS.search(value) is not None
 
 
 class Group(CitationStylesElement, Parent, Formatted, Affixed, Delimited):

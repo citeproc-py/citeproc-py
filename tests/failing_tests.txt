@@ -127,7 +127,6 @@ label_CollapsedPageNumberPluralDetection
 label_EditorTranslator1                                            # uncaught exception
 label_EditorTranslator2
 label_NameLabelThroughSubstitute
-label_PluralNumberOfVolumes
 label_PluralWithAmpersand
 label_PluralWithLocalizedAmpersand
 locale_EmptyPlusOverrideStyleOpt
